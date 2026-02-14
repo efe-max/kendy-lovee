@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Para mi amada Kendy ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        html, body { height:100%; margin:0; padding:0; }
+        body {
+            background: radial-gradient(circle, #fff0f3 0%, #ffc1cc 100%);
+            font-family: 'Montserrat', sans-serif;
+            display:flex; justify-content:center; align-items:center;
+            color:#d6336c; text-align:center; overflow:hidden;
+        }
+
+        .bg-hearts { position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+        .floating-heart { position:absolute; color: rgba(255, 105, 180, 0.35); animation: float 15s infinite linear; font-size:18px; }
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity:0; }
+            20% { opacity:0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity:0; }
+        }
+
+        .container { width:90%; max-width:900px; position:relative; z-index:10; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+
+        .slide { position:absolute; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:all 0.9s ease-in-out; transform:scale(0.95); }
+        .slide.active { opacity:1; pointer-events:all; transform:scale(1); }
+
+        .handwriting { font-family:'Great Vibes', cursive; font-size:3.2rem; margin-bottom:10px; color:#c2185b; }
+        .sub-text { font-size:1.1rem; color:#ad1457; margin-top:6px; }
+
+        .btn {
+            padding:12px 40px; background:linear-gradient(45deg,#ff4081,#c60055);
+            color:white; border:none; border-radius:50px; font-size:1.2rem;
+            font-family:'Dancing Script', cursive; cursor:pointer; box-shadow:0 10px 20px rgba(198,0,85,0.35);
+        }
+        .btn:hover { transform:scale(1.03); }
+
+        /* MAP: svg tabanlı, responsive */
+        .map-wrapper { width:100%; max-width:760px; aspect-ratio: 2/1; margin:30px auto; position:relative; z-index:12; }
+
+        /* SVG içindeki nokta ve etiket stilleri */
+        .map-svg { width:100%; height:100%; display:block; }
+        .point-circle { fill:#ff0040; stroke: #fff; stroke-width:2; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); }
+        .point-label {
+            font-family: 'Montserrat', sans-serif; font-weight:600; font-size:12px;
+            fill:#222; paint-order:stroke; stroke:white; stroke-width:4; stroke-linejoin:round; opacity:0.95;
+        }
+
+        .path-line { fill:none; stroke:#ff4081; stroke-width:3; stroke-dasharray:1000; stroke-dashoffset:1000; stroke-linecap:round; filter: drop-shadow(0 0 6px rgba(255,64,129,0.2)); }
+        .traveling-heart { position:absolute; top:0; left:0; font-size:22px; z-index:20; pointer-events:none; opacity:0; }
+
+        /* çizgi + kalp animasyonu tetiklendiğinde */
+        .slide.active .path-line { animation: drawLine 2.8s forwards 0.45s; }
+        .slide.active .traveling-heart { animation: flyHeart 2.8s forwards 0.45s; opacity:1; }
+
+        @keyframes drawLine { to { stroke-dashoffset:0; } }
+        @keyframes flyHeart {
+            0% { offset-distance:0%; transform: translate(-50%,-50%) scale(1); }
+            50% { transform: translate(-50%,-50%) scale(1.4); }
+            100% { offset-distance:100%; transform: translate(-50%,-50%) scale(1); }
+        }
+
+        /* Mektup modal */
+        .modal { position:fixed; inset:0; display:none; justify-content:center; align-items:center; background:rgba(0,0,0,0.75); z-index:1000; }
+        .letter-content {
+            background:white; padding:36px; width:86%; max-width:540px; border-radius:20px;
+            font-family: 'Dancing Script', cursive; font-size:1.25rem; text-align:left; line-height:1.6; color:#444;
+            background-image: linear-gradient(#fff0f5 1px, transparent 1px); background-size:100% 1.8rem;
+            box-shadow:0 0 30px rgba(255,64,129,0.4); border:2px solid #ff80ab; max-height:80vh; overflow:auto;
+        }
+
+        /* Fallback ses açma butonu */
+        .sound-fallback {
+            display:none; position:fixed; bottom:20px; right:20px; z-index:1100;
+            background:#e91e63; color:#fff; border:none; padding:10px 14px; border-radius:20px; cursor:pointer;
+            box-shadow:0 10px 20px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Ses dosyasını güvenli oynatmak için playsinline ve preload ekledim.
+         Tarayıcılar otomatik oynatmayı engelleyebilir; kullanıcının tıklamasıyla çalıyoruz. -->
+    <audio id="bgMusic" preload="auto" playsinline>
+        <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Satie%27s%20Gymnopedie%20No%201.mp3" type="audio/mpeg">
+        <!-- Eğer bu kaynak tarayıcıda çalışmazsa, kendi sunucuna koyup href'i değiştir -->
+    </audio>
+
+    <div class="bg-hearts" id="heartsContainer"></div>
+
+    <div class="container">
+        <div class="slide active" id="slide0">
+            <h1 class="handwriting">Hola mi amor Kendy...</h1>
+            <p class="sub-text">Tengo una sorpresa muy especial para ti.</p>
+            <br>
+            <button class="btn" onclick="startApp()">Empezar ❤️</button>
+        </div>
+
+        <div class="slide" id="slide1" onclick="nextSlide()">
+            <h1 class="handwriting">Eres la dueña de mi corazón...</h1>
+            <h2 class="handwriting" style="font-size:2.4rem;">Te amo infinitamente.</h2>
+            <p style="font-size:0.9rem; opacity:0.6; margin-top:50px;">(Toca la pantalla)</p>
+        </div>
+
+        <div class="slide" id="slide2" onclick="nextSlide()">
+            <h1 class="handwriting">¡Feliz San Valentín,<br>el amor de mi vida!</h1>
+            <div style="font-size:5rem; margin-top:20px;">🌹</div>
+        </div>
+
+        <div class="slide" id="slide3" onclick="nextSlide()">
+            <!-- map-wrapper: içinde responsive SVG kullanıyoruz -->
+            <div class="map-wrapper">
+                <svg class="map-svg" viewBox="0 0 700 350" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <!-- Arka plan dünya haritası (image kullanımı). Eğer CORS problem olursa kendi resmiyle değiştirin. -->
+                    <image href="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg" x="0" y="0" width="700" height="350" preserveAspectRatio="xMidYMid meet"></image>
+
+                    <!-- Çizgi: Konya (start) -> kontrol -> Lima (end)
+                         Önemli: koordinatlar path ile uyumlu, böylece uçan kalp aynı yolda hareket edecek -->
+                    <path id="routePath" class="path-line" d="M 392 112 Q 300 40 196 227"></path>
+
+                    <!-- Noktalar: konumlar svg koordinatlarında (bu yüzden doğru yerleşiyor) -->
+                    <circle class="point-circle" cx="392" cy="112" r="8"></circle>
+                    <text class="point-label" x="392" y="95" text-anchor="middle">Konya</text>
+
+                    <circle class="point-circle" cx="196" cy="227" r="8"></circle>
+                    <text class="point-label" x="196" y="210" text-anchor="middle">Lima</text>
+                </svg>
+
+                <!-- Uçan kalp: offset-path ile aynı path'i kullandık. offset-path px tabanlı olduğu için svg viewBox ile eşleştirildi. -->
+                <div id="travelHeart" class="traveling-heart" style="offset-path:path('M 392 112 Q 300 40 196 227'); -webkit-offset-path:path('M 392 112 Q 300 40 196 227');">
+                    ✈️❤️
+                </div>
+            </div>
+
+            <h2 class="handwriting" style="font-size:2rem;">La distancia no significa nada...</h2>
+            <p class="sub-text">Desde Konya hasta Lima, mi corazón viaja hacia ti.</p>
+            <div class="couple-names" style="font-family:'Great Vibes', cursive; font-size:2rem; color:#c2185b; margin-top:8px;">Ahmet Efe & Kendy Gleisy</div>
+        </div>
+
+        <div class="slide" id="slide4">
+            <h1 class="handwriting">Una carta para ti...</h1>
+            <div class="envelope" style="font-size:5rem; cursor:pointer; animation:bounce 2s infinite;" onclick="openLetter()">💌</div>
+            <p style="margin-top:20px;">Haz clic para leer</p>
+        </div>
+
+        <div class="slide" id="slide5">
+            <h1 class="handwriting">Juntos por siempre.</h1>
+            <p>Te amo, mi princesa.</p>
+            <br>
+            <button class="btn" onclick="location.reload()" style="font-size:1.1rem; padding:10px 30px;">Ver de nuevo ↻</button>
+        </div>
+    </div>
+
+    <div class="modal" id="letterModal">
+        <div class="letter-content" role="dialog" aria-modal="true">
+            <span style="font-size:2rem; position:absolute; top:-20px; right:-10px;">❤️</span>
+            <p>
+<strong>Mi amada Kendy,</strong> <br><br>
+
+Feliz Día de San Valentín, mi amor. <br><br>
+
+Te amo con todo mi corazón. Ojalá te hubiera conocido antes y haber podido estar a tu lado en cada momento de tu vida. <br><br>
+
+Tal vez no podamos cambiar el pasado, pero quiero que sepas que pase lo que pase y vengan las dificultades que vengan, siempre te voy a amar. <br><br>
+
+Desde ahora siempre estarás segura conmigo. Tú y yo, de la mano, vamos a crecer juntos en esta vida. <br><br>
+
+Eres fuerte y hermosa en todos los sentidos, pero lo más importante es tu corazón, mi Kendy… Tan puro y tan valioso que vale más que cualquier diamante. <br><br>
+
+Mereces lo mejor de este mundo, lo más bonito y verdadero. <br><br>
+
+Te amo muchísimo. <br><br>
+
+<strong style="display:block; text-align:right;">- Tu Ahmet Efe</strong>
+            </p>
+
+            <div style="text-align:center; margin-top:16px;">
+                <button onclick="closeLetter()" style="background:#e91e63; color:white; border:none; padding:10px 30px; border-radius:20px; cursor:pointer; font-family:'Montserrat', sans-serif;">Cerrar ❤️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ses açma geri dönüşü için fallback butonu -->
+    <button id="soundFallback" class="sound-fallback" onclick="tryPlayMusic()">🔊 Açın</button>
+
+    <script>
+        // Görsel efekt: kalp oluşturma
+        function createHearts() {
+            const container = document.getElementById('heartsContainer');
+            for (let i = 0; i < 40; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = ['❤','💖','💕','🌹'][Math.floor(Math.random()*4)];
+                heart.className = 'floating-heart';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random()*10 + 10) + 's';
+                heart.style.fontSize = (Math.random()*20 + 10) + 'px';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // SLIDE kontrol
+        let current = 0;
+        const totalSlides = 6;
+        const bgMusic = document.getElementById('bgMusic');
+        const soundFallbackBtn = document.getElementById('soundFallback');
+
+        function startApp() {
+            // Kullanıcı tıklaması tetikleyicidir -> müziği açmaya çalış
+            // Tarayıcı izin vermezse fallback gösterilecek
+            tryPlayMusic();
+            nextSlide();
+        }
+
+        function tryPlayMusic() {
+            soundFallbackBtn.style.display = 'none';
+            // bazı tarayıcılar ses olmadan autoplay'a izin verir; garanti için önce muted false yapıyoruz
+            bgMusic.muted = false;
+            bgMusic.volume = 0.5;
+            bgMusic.play().then(() => {
+                // başarılı
+                soundFallbackBtn.style.display = 'none';
+            }).catch((err) => {
+                // çalma reddedildi -> kullanıcıdan izin iste
+                console.warn('Autoplay blocked or failed:', err);
+                soundFallbackBtn.style.display = 'block';
+                // set controls to allow manual play if is needed
+                bgMusic.controls = true;
+            });
+        }
+
+        function nextSlide() {
+            if (current < totalSlides - 1) {
+                const prev = document.getElementById('slide' + current);
+                if (prev) prev.classList.remove('active');
+                current++;
+                const nextEl = document.getElementById('slide' + current);
+                if (nextEl) {
+                    setTimeout(() => nextEl.classList.add('active'), 60);
+                }
+
+                // Eğer 3. slideda (harita) isek uçan kalp animasyonunu sıfırla- tekrar başlat
+                if (current === 3) {
+                    const heart = document.getElementById('travelHeart');
+                    // force reflow ve animasyonu yeniden başlat
+                    heart.style.animation = 'none';
+                    void heart.offsetWidth;
+                    heart.style.animation = '';
+                    // offset-path ile çalışan animasyon için tekrar class eklenmesi yoluyla CSS animasyonu tetikleniyor (slide.active selector ile)
+                }
+            }
+        }
+
+        function openLetter() { document.getElementById('letterModal').style.display = 'flex'; }
+        function closeLetter() { document.getElementById('letterModal').style.display = 'none'; nextSlide(); }
+
+        // Not: offset-path CSS property bazı tarayıcılarda kısıtlı destek sunar.
+        // Eğer uçan kalp görünmezse, alternatif olarak SVG animasyon (SMIL veya JS ile path üzerinde hareket) ekleyebilirim.
+    </script>
+</body>
+</html>
